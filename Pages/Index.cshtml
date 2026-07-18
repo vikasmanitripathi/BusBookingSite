@@ -1,0 +1,84 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Bus Booking";
+}
+
+<div class="container py-5">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold">Reserve your seat on the next coach</h1>
+            <p class="lead">Choose a seat, add your passenger details, and confirm your trip.</p>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Seat map</h5>
+                    <div class="row g-2 mt-3">
+                        @for (var seat = 1; seat <= 10; seat++)
+                        {
+                            var isAvailable = Model.AvailableSeats.Contains(seat);
+                            <div class="col-3">
+                                <form method="post" class="d-grid">
+                                    <input type="hidden" name="SeatNumber" value="@seat" />
+                                    <input type="hidden" name="PassengerName" value="@Model.PassengerName" />
+                                    <input type="hidden" name="ContactInfo" value="@Model.ContactInfo" />
+                                    <button type="submit" class="btn w-100 @(isAvailable ? "btn-outline-success" : "btn-secondary")" @(isAvailable ? string.Empty : "disabled")>
+                                        Seat @seat
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                    <p class="text-muted mt-3 mb-0">Green seats are available. Gray seats are already reserved.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Passenger details</h5>
+                    <form method="post" class="mt-3">
+                        <div class="mb-3">
+                            <label asp-for="PassengerName" class="form-label">Passenger name</label>
+                            <input asp-for="PassengerName" class="form-control" />
+                            <span asp-validation-for="PassengerName" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="ContactInfo" class="form-label">Contact info</label>
+                            <input asp-for="ContactInfo" class="form-control" />
+                            <span asp-validation-for="ContactInfo" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="SeatNumber" class="form-label">Seat number</label>
+                            <select asp-for="SeatNumber" class="form-select">
+                                @foreach (var seat in Model.AvailableSeats)
+                                {
+                                    <option value="@seat">Seat @seat</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Confirm reservation</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title">Reservation status</h5>
+                    @if (!string.IsNullOrWhiteSpace(Model.Message))
+                    {
+                        <div class="alert @(Model.Success ? "alert-success" : "alert-danger") mt-3" role="alert">
+                            @Model.Message
+                        </div>
+                    }
+                    <ul class="list-group list-group-flush mt-3">
+                        <li class="list-group-item">Route: Downtown → Riverside</li>
+                        <li class="list-group-item">Departure: 08:30 AM</li>
+                        <li class="list-group-item">Coach: Deluxe Bus 12</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
